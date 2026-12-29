@@ -204,6 +204,13 @@ footer{padding:52px 0 28px;background:#fff;border-top:1px solid var(--line)}
 .cab-actions{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:6px}
 .cab-actions .btn{flex:1 1 auto}
 .cab-actions .btn[disabled]{opacity:.5;cursor:not-allowed}
+.prof-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px 14px;margin-bottom:14px}
+.prof-item{background:#FAF8FF;border:1px solid var(--line);border-radius:12px;padding:9px 12px;min-width:0}
+.prof-label{font-size:11px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--muted);margin-bottom:2px}
+.prof-val{font-size:14px;font-weight:700;color:var(--ink);word-break:break-all}
+.prof-edit{border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-bottom:14px;background:#fff}
+.prof-edit summary{cursor:pointer;font-weight:700;color:var(--purple-dark);font-size:14px}
+.prof-edit .field{margin-top:10px}
 .admin-sep{border:0;border-top:1px solid var(--line);margin:20px 0 16px}
 .admin-title{font-size:18px;margin-bottom:6px}
 .admin-sub{font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:16px 0 8px}
@@ -603,6 +610,24 @@ footer{padding:52px 0 28px;background:#fff;border-top:1px solid var(--line)}
     <h3 id="cabTitle">Личный кабинет</h3>
     <p class="cab-email" id="cabEmail"></p>
     <div class="cab-status" id="cabStatus">Проверяем подписку…</div>
+    <div class="prof-grid" id="profGrid">
+      <div class="prof-item"><div class="prof-label">Никнейм</div><div class="prof-val" id="profNick">—</div></div>
+      <div class="prof-item"><div class="prof-label">Почта</div><div class="prof-val" id="profEmail">—</div></div>
+      <div class="prof-item"><div class="prof-label">Telegram</div><div class="prof-val" id="profTg">—</div></div>
+      <div class="prof-item"><div class="prof-label">ID</div><div class="prof-val" id="profId">—</div></div>
+      <div class="prof-item"><div class="prof-label">Группа</div><div class="prof-val" id="profGroup">—</div></div>
+      <div class="prof-item"><div class="prof-label">Забанен?</div><div class="prof-val" id="profBanned">—</div></div>
+      <div class="prof-item"><div class="prof-label">HWID</div><div class="prof-val" id="profHwid">—</div></div>
+      <div class="prof-item"><div class="prof-label">Кол-во запусков</div><div class="prof-val" id="profLaunches">—</div></div>
+      <div class="prof-item"><div class="prof-label">Последний запуск</div><div class="prof-val" id="profLast">—</div></div>
+    </div>
+    <details class="prof-edit" id="profEdit">
+      <summary>Редактировать данные профиля</summary>
+      <div class="field"><label for="profNickInput">Никнейм</label><input id="profNickInput" maxlength="40" placeholder="artem20110900"></div>
+      <div class="field"><label for="profTgInput">Telegram</label><input id="profTgInput" maxlength="64" placeholder="@username"></div>
+      <button class="btn btn-primary" type="button" id="profSave">Сохранить данные</button>
+      <div class="form-msg" id="profMsg" role="status"></div>
+    </details>
     <div class="cab-actions">
       <button class="btn btn-primary" type="button" id="cabDownload" disabled>Скачать лаунчер</button>
       <button class="btn btn-ghost" type="button" id="cabSub">Оформить подписку</button>
@@ -712,7 +737,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
 
   async function refreshProfile(){
     if (!sb || !session || !session.user) { profile = null; return; }
-    const { data, error } = await sb.from('profiles').select('id,email,subscription_until,is_admin').eq('id', session.user.id).maybeSingle();
+    const { data, error } = await sb.from('profiles').select('id,email,subscription_until,is_admin,created_at,nickname,telegram,hwid,launches_count,last_launch_at,banned,public_id').eq('id', session.user.id).maybeSingle();
     if (error) { console.warn('profile error', error.message); profile = null; return; }
     profile = data || null;
     if (profile && !profile.email) profile.email = session.user.email;
@@ -734,9 +759,27 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     }
   }
 
+  function renderProfileFields(){
+    const p = profile || {};
+    const set = (sel, v) => { const el = $(sel); if (el) el.textContent = (v === null || v === undefined || v === '') ? '—' : String(v); };
+    set('#profNick', p.nickname);
+    set('#profEmail', (session && session.user ? (p.email || session.user.email) : ''));
+    set('#profTg', p.telegram);
+    set('#profId', p.public_id ? p.public_id : null);
+    set('#profGroup', p.is_admin ? 'Администратор' : 'Пользователь');
+    set('#profBanned', p.banned ? 'Да' : 'Нет');
+    set('#profHwid', p.hwid);
+    set('#profLaunches', (p.launches_count === null || p.launches_count === undefined) ? 0 : p.launches_count);
+    set('#profLast', p.last_launch_at ? fmtDate(p.last_launch_at) : null);
+    const ni = $('#profNickInput'), ti = $('#profTgInput');
+    if (ni && document.activeElement !== ni) ni.value = p.nickname || '';
+    if (ti && document.activeElement !== ti) ti.value = p.telegram || '';
+  }
+
   function renderCabinet(){
     const emailEl = $('#cabEmail');
     emailEl.textContent = session && session.user ? ((profile && profile.email) ? profile.email : (session.user.email || '')) : '';
+    renderProfileFields();
     const st = $('#cabStatus'), dl = $('#cabDownload'), sub = $('#cabSub');
     st.className = 'cab-status';
     if (!session || !session.user) { st.textContent = 'Вы не вошли.'; dl.disabled = true; sub.style.display = 'none'; return; }
@@ -770,6 +813,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     $('#emailForm').style.display = '';
     $('#codeForm').style.display = 'none';
     setMsg($('#emailMsg'), ''); setMsg($('#codeMsg'), '');
+    try { const saved = localStorage.getItem('fv_email') || ''; if (saved && !$('#authEmail').value) $('#authEmail').value = saved; } catch(e){}
     authModalEl.classList.add('open');
     setTimeout(()=>{ const el = $('#authEmail'); if (el) el.focus(); }, 50);
   }
@@ -805,6 +849,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       const { error } = await sb.auth.signInWithOtp({ email: em, options: { shouldCreateUser: true, emailRedirectTo: location.origin + '/' } });
       if (error) throw error;
       authEmail = em;
+      try { localStorage.setItem('fv_email', em); } catch(e){}
       $('#codeSentTo').textContent = 'Мы отправили 6-значный код на ' + em + '. Введи его ниже (письмо может прийти с задержкой до минуты).';
       $('#emailForm').style.display = 'none';
       $('#codeForm').style.display = '';
@@ -879,6 +924,26 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
   }
   $$('.dl-btn').forEach(b => b.addEventListener('click', downloadInstaller));
   $('#cabDownload').addEventListener('click', downloadInstaller);
+
+  const profSaveBtn = $('#profSave');
+  if (profSaveBtn) profSaveBtn.addEventListener('click', async () => {
+    const msg = $('#profMsg'); setMsg(msg, '');
+    if (!sb || !session || !session.user) { setMsg(msg, 'Сначала войди по почте', true); return; }
+    profSaveBtn.disabled = true; profSaveBtn.textContent = 'Сохраняем…';
+    try {
+      const { error } = await sb.rpc('update_my_profile', {
+        p_nickname: $('#profNickInput').value.trim(),
+        p_telegram: $('#profTgInput').value.trim()
+      });
+      if (error) throw error;
+      await refreshProfile();
+      renderCabinet();
+      setMsg(msg, 'Данные профиля сохранены');
+      toast('Данные профиля сохранены');
+    } catch (err) {
+      setMsg(msg, 'Не удалось сохранить: ' + ((err && err.message) ? err.message : 'ошибка'), true);
+    } finally { profSaveBtn.disabled = false; profSaveBtn.textContent = 'Сохранить данные'; }
+  });
 
   $('#cabLogout').addEventListener('click', async () => {
     if (sb) { try { await sb.auth.signOut(); } catch(e){} }
