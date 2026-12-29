@@ -193,6 +193,23 @@ footer{padding:52px 0 28px;background:#fff;border-top:1px solid var(--line)}
 .tabs button.active{background:var(--purple);color:#fff;border-color:var(--purple)}
 .form-msg{font-size:13px;color:var(--green,#16A34A);min-height:18px;margin-top:8px}
 .form-msg.err{color:#DC2626}
+/* auth: вход и регистрация по паролю */
+.auth-back{display:inline-flex;align-items:center;gap:6px;border:0;background:none;padding:0;margin:0 0 10px;color:var(--muted);font-size:13px;font-weight:700;cursor:pointer}
+.auth-back:hover{color:var(--purple-dark)}
+.auth-row{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.auth-row .btn{flex:1 1 auto;min-width:120px}
+.auth-check{display:inline-flex;align-items:center;gap:8px;font-size:13px;color:#514868;cursor:pointer;user-select:none}
+.auth-check input{position:absolute;opacity:0;width:1px;height:1px;pointer-events:none}
+.auth-switch{width:38px;height:22px;border-radius:999px;background:#D8D0EA;position:relative;transition:.2s;flex:0 0 auto}
+.auth-switch::after{content:'';position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:50%;background:#fff;box-shadow:0 2px 6px rgba(40,20,90,.25);transition:.2s}
+.auth-check input:checked + .auth-switch{background:var(--purple)}
+.auth-check input:checked + .auth-switch::after{transform:translateX(16px)}
+.auth-check input:focus-visible + .auth-switch{box-shadow:0 0 0 3px rgba(124,58,237,.25)}
+.auth-link{border:0;background:none;padding:0;color:var(--purple-dark);font-size:13px;font-weight:700;cursor:pointer}
+.auth-link:hover{text-decoration:underline}
+.auth-foot{border-top:1px solid var(--line);margin-top:20px;padding-top:14px;font-size:14px;color:var(--muted);text-align:center}
+.pass-hint{font-size:12px;color:var(--muted);margin:-6px 0 14px;line-height:1.4}
+.pass-hint.bad{color:#DC2626}
 .toast{position:fixed;left:50%;bottom:26px;transform:translate(-50%,20px);background:#171029;color:#fff;padding:13px 20px;border-radius:12px;box-shadow:0 16px 40px rgba(0,0,0,.25);opacity:0;pointer-events:none;transition:.25s;z-index:200;font-size:14px;max-width:calc(100% - 32px);text-align:center}
 .toast.show{opacity:1;transform:translate(-50%,0)}
 /* cabinet + admin */
@@ -425,7 +442,7 @@ footer{padding:52px 0 28px;background:#fff;border-top:1px solid var(--line)}
       <div class="section-head">
         <span class="eyebrow"><i></i> Тарифы</span>
         <h2>Один доступ — все функции клиента</h2>
-        <p>Оплата и выдача подписки происходят вручную: выбери тариф, войди по почте и отправь заявку — администратор подтвердит оплату и включит подписку на твоём аккаунте.</p>
+        <p>Оплата и выдача подписки происходят вручную: выбери тариф, войди в аккаунт и отправь заявку — администратор подтвердит оплату и включит подписку на твоём аккаунте.</p>
       </div>
       <div class="price-grid">
         <article class="price-card">
@@ -576,20 +593,62 @@ footer{padding:52px 0 28px;background:#fff;border-top:1px solid var(--line)}
 <div class="modal-backdrop" id="authModal" role="dialog" aria-modal="true" aria-labelledby="authTitle">
   <div class="modal">
     <button class="modal-close" type="button" data-close="authModal" aria-label="Закрыть">×</button>
-    <h3 id="authTitle">Вход по почте</h3>
-    <p>Пришлём на почту 6-значный код подтверждения — пароль не нужен. Вход открывает личный кабинет и доступ к скачиванию.</p>
-    <form id="emailForm" novalidate>
-      <div class="field"><label for="authEmail">Электронная почта</label><input id="authEmail" type="email" name="email" autocomplete="email" placeholder="you@example.com" maxlength="254"></div>
-      <button class="btn btn-primary" style="width:100%" type="submit" id="sendCodeBtn">Получить код</button>
-      <div class="form-msg" id="emailMsg" role="status"></div>
-    </form>
-    <form id="codeForm" novalidate style="display:none">
-      <p id="codeSentTo" style="margin-bottom:10px"></p>
-      <div class="field"><label for="authCode">Код из письма</label><input id="authCode" inputmode="numeric" autocomplete="one-time-code" placeholder="123456" maxlength="6"></div>
-      <button class="btn btn-primary" style="width:100%" type="submit" id="verifyCodeBtn">Войти</button>
-      <button class="btn btn-ghost" style="width:100%;margin-top:8px" type="button" id="changeEmailBtn">Изменить почту</button>
-      <div class="form-msg" id="codeMsg" role="status"></div>
-    </form>
+
+    <div class="auth-view" id="loginView">
+      <button class="auth-back" type="button" data-auth-back>← Назад</button>
+      <h3 id="authTitle">Войти в аккаунт</h3>
+      <p>Продолжите работу с вашими настройками и визуальными инструментами</p>
+      <form id="loginForm" novalidate>
+        <div class="field"><label for="loginEmail">Введите EMail</label><input id="loginEmail" type="email" name="email" autocomplete="email" placeholder="really@visuals.game" maxlength="254"></div>
+        <div class="field"><label for="loginPass">Введите пароль</label><input id="loginPass" type="password" name="password" autocomplete="current-password" placeholder="••••••••••" maxlength="72"></div>
+        <div class="auth-row">
+          <button class="btn btn-primary" type="submit" id="loginBtn">Войти</button>
+          <label class="auth-check" for="loginRemember"><input type="checkbox" id="loginRemember" checked><span class="auth-switch"></span><span>Запомнить меня</span></label>
+          <button class="auth-link" type="button" id="forgotLink">Забыли пароль?</button>
+        </div>
+        <div class="form-msg" id="loginMsg" role="status"></div>
+      </form>
+      <div class="auth-foot">Нет аккаунта? <button class="auth-link" type="button" id="toRegisterLink">Создать</button></div>
+    </div>
+
+    <div class="auth-view" id="registerView" style="display:none">
+      <button class="auth-back" type="button" data-auth-back>← Назад</button>
+      <h3>Создать аккаунт</h3>
+      <p>Создайте аккаунт, чтобы получить доступ к инструментам и настройкам</p>
+      <form id="registerForm" novalidate>
+        <div class="field"><label for="regEmail">Введите EMail</label><input id="regEmail" type="email" name="email" autocomplete="email" placeholder="really@visuals.game" maxlength="254"></div>
+        <div class="field"><label for="regPass">Введите пароль</label><input id="regPass" type="password" name="new-password" autocomplete="new-password" placeholder="••••••••••" maxlength="72"></div>
+        <div class="pass-hint" id="regPassHint">Не менее 8 символов и минимум 3 из 4: заглавные, строчные, цифры, спецсимволы (латиница)</div>
+        <div class="field"><label for="regPass2">Повторите пароль</label><input id="regPass2" type="password" autocomplete="new-password" placeholder="••••••••••" maxlength="72"></div>
+        <div class="field"><label for="regNick">Введите никнейм</label><input id="regNick" type="text" autocomplete="nickname" placeholder="Steve" maxlength="40"></div>
+        <button class="btn btn-primary" type="submit" id="registerBtn" style="width:100%">Создать аккаунт</button>
+        <div class="form-msg" id="registerMsg" role="status"></div>
+      </form>
+      <div class="auth-foot">Уже есть аккаунт? <button class="auth-link" type="button" id="toLoginLink">Войти</button></div>
+    </div>
+
+    <div class="auth-view" id="forgotView" style="display:none">
+      <button class="auth-back" type="button" data-auth-back>← Назад</button>
+      <h3>Восстановление пароля</h3>
+      <p>Укажите почту аккаунта — отправим ссылку для смены пароля.</p>
+      <form id="forgotForm" novalidate>
+        <div class="field"><label for="forgotEmail">Введите EMail</label><input id="forgotEmail" type="email" autocomplete="email" placeholder="really@visuals.game" maxlength="254"></div>
+        <button class="btn btn-primary" type="submit" id="forgotBtn" style="width:100%">Отправить ссылку</button>
+        <div class="form-msg" id="forgotMsg" role="status"></div>
+      </form>
+    </div>
+
+    <div class="auth-view" id="resetView" style="display:none">
+      <h3>Новый пароль</h3>
+      <p>Придумайте новый пароль для входа в аккаунт.</p>
+      <form id="resetForm" novalidate>
+        <div class="field"><label for="resetPass">Введите пароль</label><input id="resetPass" type="password" autocomplete="new-password" placeholder="••••••••••" maxlength="72"></div>
+        <div class="pass-hint" id="resetPassHint">Не менее 8 символов и минимум 3 из 4: заглавные, строчные, цифры, спецсимволы (латиница)</div>
+        <div class="field"><label for="resetPass2">Повторите пароль</label><input id="resetPass2" type="password" autocomplete="new-password" placeholder="••••••••••" maxlength="72"></div>
+        <button class="btn btn-primary" type="submit" id="resetBtn" style="width:100%">Сохранить пароль</button>
+        <div class="form-msg" id="resetMsg" role="status"></div>
+      </form>
+    </div>
   </div>
 </div>
 
@@ -713,18 +772,27 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
   $$('[data-close]').forEach(b=>b.addEventListener('click',()=>closeModal(b.dataset.close)));
   $$('.modal-backdrop').forEach(m=>m.addEventListener('click',e=>{ if(e.target===m) m.classList.remove('open'); }));
   document.addEventListener('keydown',e=>{ if(e.key==='Escape') $$('.modal-backdrop.open').forEach(m=>m.classList.remove('open')); });
-  // ===== FluxVisuals: вход по почте с кодом, подписки и админка (Supabase) =====
+  // ===== FluxVisuals: вход и регистрация по email + паролю, подписки и админка (Supabase) =====
   const SUPABASE_URL = 'https://gswrytrjrsnzefmvsifb.supabase.co';
   const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imdzd3J5dHJqcnNuemVmbXZzaWZiIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTg1NTE0MDksImV4cCI6MjExNDEyNzQwOX0.qmNGdb7EO2dLpH-H3YKnkx-pEZMUzZU8TOG_kGZ0bEk';
   const INSTALLER_BUCKET = 'installer';
   const INSTALLER_FILE = 'FluxVisuals-Setup.exe';
+  // «Запомнить меня»: сессия в localStorage (галочка стоит) или в sessionStorage (до закрытия браузера)
+  const REMEMBER_KEY = 'fv_remember';
+  let rememberMe = true;
+  try { rememberMe = localStorage.getItem(REMEMBER_KEY) !== '0'; } catch(e){}
+  const authStorage = {
+    getItem(k){ try { const v = sessionStorage.getItem(k); if (v !== null) return v; return localStorage.getItem(k); } catch(e){ return null; } },
+    setItem(k, v){ try { if (rememberMe) { localStorage.setItem(k, v); sessionStorage.removeItem(k); } else { sessionStorage.setItem(k, v); localStorage.removeItem(k); } } catch(e){} },
+    removeItem(k){ try { localStorage.removeItem(k); sessionStorage.removeItem(k); } catch(e){} }
+  };
   const sb = (window.supabase && window.supabase.createClient)
-    ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: false } })
+    ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: false, storage: authStorage } })
     : null;
 
   let session = null;
   let profile = null;
-  let authEmail = '';
+  let currentAuthView = 'login';
   const authBtn = $('#authBtn');
   const authModalEl = $('#authModal');
   const cabinetModalEl = $('#cabinetModal');
@@ -809,13 +877,27 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     if (cabinetModalEl.classList.contains('open')) renderCabinet();
   }
 
-  function openAuthModal(){
-    $('#emailForm').style.display = '';
-    $('#codeForm').style.display = 'none';
-    setMsg($('#emailMsg'), ''); setMsg($('#codeMsg'), '');
-    try { const saved = localStorage.getItem('fv_email') || ''; if (saved && !$('#authEmail').value) $('#authEmail').value = saved; } catch(e){}
+  function showAuthView(name){
+    currentAuthView = name || 'login';
+    ['loginView','registerView','forgotView','resetView'].forEach(v => {
+      const el = $('#' + v);
+      if (el) el.style.display = (v === currentAuthView + 'View') ? '' : 'none';
+    });
+  }
+  function openAuthModal(view){
+    const v = view || 'login';
+    setMsg($('#loginMsg'), ''); setMsg($('#registerMsg'), ''); setMsg($('#forgotMsg'), ''); setMsg($('#resetMsg'), '');
+    showAuthView(v);
+    try {
+      const saved = localStorage.getItem('fv_email') || '';
+      if (saved) {
+        if (!$('#loginEmail').value) $('#loginEmail').value = saved;
+        if (!$('#forgotEmail').value) $('#forgotEmail').value = saved;
+      }
+    } catch(e){}
     authModalEl.classList.add('open');
-    setTimeout(()=>{ const el = $('#authEmail'); if (el) el.focus(); }, 50);
+    const first = { login: '#loginEmail', register: '#regEmail', forgot: '#forgotEmail', reset: '#resetPass' }[v] || '#loginEmail';
+    setTimeout(()=>{ const el = $(first); if (el) el.focus(); }, 60);
   }
 
   async function openCabinet(){
@@ -838,65 +920,215 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
 
   function validEmail(v){ return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v); }
 
-  $('#emailForm').addEventListener('submit', async (e) => {
-    e.preventDefault();
-    const em = $('#authEmail').value.trim().toLowerCase();
-    const msg = $('#emailMsg'); setMsg(msg, '');
-    if (!sb) { setMsg(msg, 'Сервис входа недоступен: не загрузился скрипт Supabase. Обнови страницу.', true); return; }
-    if (!validEmail(em)) { setMsg(msg, 'Введите корректный адрес электронной почты', true); return; }
-    const btn = $('#sendCodeBtn'); btn.disabled = true; btn.textContent = 'Отправляем код…';
+  // правило пароля: не менее 8 символов и минимум 3 из 4 групп (заглавные, строчные, цифры, спецсимволы), латиница
+  function passIssues(pw){
+    const issues = [];
+    if (!pw || pw.length < 8) issues.push('минимум 8 символов');
+    if (pw && pw.length > 72) issues.push('не более 72 символов');
+    if (pw && /[^!-~]/.test(pw)) issues.push('только латиница, цифры и спецсимволы, без пробелов');
+    const cats = [/[A-Z]/.test(pw), /[a-z]/.test(pw), /[0-9]/.test(pw), /[^A-Za-z0-9]/.test(pw)].filter(Boolean).length;
+    if (pw && cats < 3) issues.push('минимум 3 из 4: заглавные, строчные, цифры, спецсимволы');
+    return issues;
+  }
+
+  function authErrText(err){
+    const m = (err && err.message) ? String(err.message) : 'Неизвестная ошибка';
+    if (/invalid login credentials/i.test(m)) return 'Неверная почта или пароль';
+    if (/email not confirmed/i.test(m)) return 'Почта ещё не подтверждена — перейдите по ссылке из письма, отправленного при регистрации';
+    if (/already registered|already been registered|already exists/i.test(m)) return 'Аккаунт с такой почтой уже существует. Войдите или восстановите пароль';
+    if (/rate limit|too many|security purposes/i.test(m)) return 'Слишком много попыток. Подождите минуту и попробуйте снова';
+    if (/unable to validate email|invalid email/i.test(m)) return 'Некорректный адрес почты';
+    if (/should be different from the old|same as the old/i.test(m)) return 'Новый пароль должен отличаться от старого';
+    if (/password/i.test(m) && /(weak|short|at least|should)/i.test(m)) return 'Пароль слишком простой: ' + m;
+    return m;
+  }
+
+  // если ник задан при регистрации (user_metadata.nickname), переносим его в профиль
+  async function applySignupNickname(){
     try {
-      const { error } = await sb.auth.signInWithOtp({ email: em, options: { shouldCreateUser: true, emailRedirectTo: location.origin + '/' } });
-      if (error) throw error;
-      authEmail = em;
-      try { localStorage.setItem('fv_email', em); } catch(e){}
-      $('#codeSentTo').textContent = 'Мы отправили 6-значный код на ' + em + '. Введи его ниже (письмо может прийти с задержкой до минуты).';
-      $('#emailForm').style.display = 'none';
-      $('#codeForm').style.display = '';
-      setMsg($('#codeMsg'), '');
-      setTimeout(()=>{ const c = $('#authCode'); if (c) c.focus(); }, 50);
-    } catch (err) {
-      let text = (err && err.message) ? err.message : 'Не удалось отправить код';
-      if (/rate|limit|too many|security/i.test(text)) text = 'Не удалось отправить код: ' + text + '. Подожди минуту и попробуй снова.';
-      setMsg(msg, 'Ошибка: ' + text, true);
-    } finally { btn.disabled = false; btn.textContent = 'Получить код'; }
+      const meta = (session && session.user && session.user.user_metadata) || {};
+      const nick = (meta.nickname || '').trim();
+      if (nick && profile && !profile.nickname) {
+        const { error } = await sb.rpc('update_my_profile', { p_nickname: nick, p_telegram: null });
+        if (!error) await refreshProfile();
+      }
+    } catch(e){}
+  }
+
+  function updatePassHint(inputSel, hintSel){
+    const inp = $(inputSel), hint = $(hintSel);
+    if (!inp || !hint) return;
+    if (!inp.value) { hint.classList.remove('bad'); return; }
+    hint.classList.toggle('bad', passIssues(inp.value).length > 0);
+  }
+  ['#regPass','#resetPass'].forEach((sel) => {
+    const inp = $(sel); if (!inp) return;
+    inp.addEventListener('input', () => updatePassHint(sel, sel === '#regPass' ? '#regPassHint' : '#resetPassHint'));
   });
 
-  $('#changeEmailBtn').addEventListener('click', () => {
-    $('#codeForm').style.display = 'none';
-    $('#emailForm').style.display = '';
-    setMsg($('#emailMsg'), '');
-    setTimeout(()=>{ const el = $('#authEmail'); if (el) el.focus(); }, 50);
-  });
+  // переключатели экранов
+  $$('.auth-back').forEach(b => b.addEventListener('click', () => {
+    if (currentAuthView === 'login') authModalEl.classList.remove('open');
+    else openAuthModal('login');
+  }));
+  const toRegisterLink = $('#toRegisterLink'); if (toRegisterLink) toRegisterLink.addEventListener('click', () => openAuthModal('register'));
+  const toLoginLink = $('#toLoginLink'); if (toLoginLink) toLoginLink.addEventListener('click', () => openAuthModal('login'));
+  const forgotLink = $('#forgotLink'); if (forgotLink) forgotLink.addEventListener('click', () => openAuthModal('forgot'));
 
-  $('#codeForm').addEventListener('submit', async (e) => {
+  // вход по почте и паролю
+  $('#loginForm').addEventListener('submit', async (e) => {
     e.preventDefault();
-    const msg = $('#codeMsg'); setMsg(msg, '');
-    const code = $('#authCode').value.replace(/\D/g, '');
-    if (code.length !== 6) { setMsg(msg, 'Введи 6-значный код из письма', true); return; }
-    const btn = $('#verifyCodeBtn'); btn.disabled = true; btn.textContent = 'Проверяем…';
+    const msg = $('#loginMsg'); setMsg(msg, '');
+    const email = $('#loginEmail').value.trim().toLowerCase();
+    const pass = $('#loginPass').value;
+    if (!sb) { setMsg(msg, 'Сервис входа недоступен: не загрузился скрипт Supabase. Обновите страницу.', true); return; }
+    if (!validEmail(email)) { setMsg(msg, 'Введите корректный адрес электронной почты', true); return; }
+    if (!pass) { setMsg(msg, 'Введите пароль', true); return; }
+    const rm = $('#loginRemember'); rememberMe = rm ? !!rm.checked : true;
+    try { localStorage.setItem(REMEMBER_KEY, rememberMe ? '1' : '0'); } catch(err){}
+    const btn = $('#loginBtn'); btn.disabled = true; btn.textContent = 'Входим…';
     try {
-      const { data, error } = await sb.auth.verifyOtp({ email: authEmail, token: code, type: 'email' });
+      const { data, error } = await sb.auth.signInWithPassword({ email, password: pass });
       if (error) throw error;
       session = (data && data.session) ? data.session : null;
       await refreshProfile();
+      try { localStorage.setItem('fv_email', email); } catch(err){}
+      await applySignupNickname();
       renderAuthButton();
-      setMsg(msg, 'Вход выполнен');
-      toast('Вход выполнен: ' + (session && session.user ? session.user.email : ''));
-      setTimeout(() => { authModalEl.classList.remove('open'); $('#authCode').value = ''; renderCabinet(); cabinetModalEl.classList.add('open'); }, 500);
+      $('#loginPass').value = '';
+      toast('Вход выполнен: ' + email);
+      setTimeout(() => { authModalEl.classList.remove('open'); renderCabinet(); cabinetModalEl.classList.add('open'); }, 350);
     } catch (err) {
-      let text = (err && err.message) ? err.message : 'Неверный или устаревший код';
-      if (/expired|invalid|token|otp/i.test(text)) text = 'Код неверный или истёк. Нажми «Изменить почту» → «Получить код» и запроси новый.';
-      setMsg(msg, text, true);
+      setMsg(msg, authErrText(err), true);
     } finally { btn.disabled = false; btn.textContent = 'Войти'; }
   });
+
+  // регистрация
+  $('#registerForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const msg = $('#registerMsg'); setMsg(msg, '');
+    const email = $('#regEmail').value.trim().toLowerCase();
+    const p1 = $('#regPass').value, p2 = $('#regPass2').value;
+    const nick = $('#regNick').value.trim();
+    if (!sb) { setMsg(msg, 'Сервис входа недоступен: не загрузился скрипт Supabase. Обновите страницу.', true); return; }
+    if (!validEmail(email)) { setMsg(msg, 'Введите корректный адрес электронной почты', true); return; }
+    const probs = passIssues(p1);
+    if (probs.length) { setMsg(msg, 'Пароль не подходит: ' + probs.join('; '), true); return; }
+    if (p1 !== p2) { setMsg(msg, 'Пароли не совпадают', true); return; }
+    if (nick.length < 2) { setMsg(msg, 'Введите никнейм (минимум 2 символа)', true); return; }
+    const btn = $('#registerBtn'); btn.disabled = true; btn.textContent = 'Создаём аккаунт…';
+    try {
+      const { data, error } = await sb.auth.signUp({ email, password: p1, options: { data: { nickname: nick }, emailRedirectTo: location.origin + window.location.pathname } });
+      if (error) throw error;
+      try { localStorage.setItem('fv_email', email); } catch(err){}
+      if (data && data.session) {
+        session = data.session;
+        await refreshProfile();
+        await applySignupNickname();
+        renderAuthButton();
+        toast('Аккаунт создан — вы вошли');
+        setMsg(msg, 'Аккаунт создан');
+        setTimeout(() => { authModalEl.classList.remove('open'); renderCabinet(); cabinetModalEl.classList.add('open'); }, 350);
+      } else {
+        setMsg(msg, 'Аккаунт создан. Мы отправили письмо на ' + email + ' — перейдите по ссылке для подтверждения, затем войдите в аккаунт.');
+        toast('Проверьте почту: нужно подтвердить аккаунт');
+      }
+    } catch (err) {
+      setMsg(msg, authErrText(err), true);
+    } finally { btn.disabled = false; btn.textContent = 'Создать аккаунт'; }
+  });
+
+  // забыли пароль
+  $('#forgotForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const msg = $('#forgotMsg'); setMsg(msg, '');
+    const email = $('#forgotEmail').value.trim().toLowerCase();
+    if (!sb) { setMsg(msg, 'Сервис входа недоступен: не загрузился скрипт Supabase. Обновите страницу.', true); return; }
+    if (!validEmail(email)) { setMsg(msg, 'Введите корректный адрес электронной почты', true); return; }
+    const btn = $('#forgotBtn'); btn.disabled = true; btn.textContent = 'Отправляем…';
+    try {
+      const { error } = await sb.auth.resetPasswordForEmail(email, { redirectTo: location.origin + window.location.pathname });
+      if (error) throw error;
+      setMsg(msg, 'Письмо со ссылкой для смены пароля отправлено на ' + email + '. Проверьте входящие и папку «Спам».');
+    } catch (err) {
+      setMsg(msg, authErrText(err), true);
+    } finally { btn.disabled = false; btn.textContent = 'Отправить ссылку'; }
+  });
+
+  // новый пароль после перехода по ссылке из письма
+  $('#resetForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const msg = $('#resetMsg'); setMsg(msg, '');
+    const p1 = $('#resetPass').value, p2 = $('#resetPass2').value;
+    if (!sb) { setMsg(msg, 'Сервис входа недоступен: не загрузился скрипт Supabase. Обновите страницу.', true); return; }
+    const probs = passIssues(p1);
+    if (probs.length) { setMsg(msg, 'Пароль не подходит: ' + probs.join('; '), true); return; }
+    if (p1 !== p2) { setMsg(msg, 'Пароли не совпадают', true); return; }
+    const btn = $('#resetBtn'); btn.disabled = true; btn.textContent = 'Сохраняем…';
+    try {
+      const { error } = await sb.auth.updateUser({ password: p1 });
+      if (error) throw error;
+      $('#resetPass').value = ''; $('#resetPass2').value = '';
+      setMsg(msg, 'Пароль обновлён');
+      toast('Пароль обновлён — теперь входите с новым паролем');
+      setTimeout(() => { authModalEl.classList.remove('open'); renderCabinet(); cabinetModalEl.classList.add('open'); }, 450);
+    } catch (err) {
+      setMsg(msg, authErrText(err), true);
+    } finally { btn.disabled = false; btn.textContent = 'Сохранить пароль'; }
+  });
+
+  // обработка перехода по ссылке из письма (подтверждение почты / сброс пароля)
+  async function handleAuthRedirect(){
+    if (!sb) return false;
+    try {
+      const hp = new URLSearchParams((location.hash || '').replace(/^#/, ''));
+      const qp = new URLSearchParams(location.search || '');
+      const errDesc = hp.get('error_description') || qp.get('error_description');
+      if (errDesc) {
+        history.replaceState(null, '', location.pathname);
+        toast('Ссылка недействительна или истекла: ' + errDesc);
+        return false;
+      }
+      const type = hp.get('type') || qp.get('type') || '';
+      const accessToken = hp.get('access_token'), refreshToken = hp.get('refresh_token');
+      const code = qp.get('code');
+      if (accessToken && refreshToken) {
+        const { data, error } = await sb.auth.setSession({ access_token: accessToken, refresh_token: refreshToken });
+        history.replaceState(null, '', location.pathname);
+        if (error) { toast('Не удалось подтвердить ссылку: ' + error.message); return false; }
+        session = (data && data.session) ? data.session : null;
+        await refreshProfile();
+        renderAuthButton();
+        if (type === 'recovery') { openAuthModal('reset'); return true; }
+        await applySignupNickname();
+        toast('Почта подтверждена — вы вошли в аккаунт');
+        renderCabinet(); cabinetModalEl.classList.add('open');
+        return true;
+      }
+      if (code && sb.auth.exchangeCodeForSession) {
+        const { data, error } = await sb.auth.exchangeCodeForSession(code);
+        history.replaceState(null, '', location.pathname);
+        if (!error && data && data.session) {
+          session = data.session;
+          await refreshProfile();
+          renderAuthButton();
+          if (type === 'recovery') { openAuthModal('reset'); return true; }
+          await applySignupNickname();
+          toast('Почта подтверждена — вы вошли в аккаунт');
+          renderCabinet(); cabinetModalEl.classList.add('open');
+          return true;
+        }
+      }
+    } catch (err) { console.warn('auth redirect', err); }
+    return false;
+  }
 
   // скачивание установщика: только вошедшим с активной подпиской (или админу)
   let downloading = false;
   async function downloadInstaller(){
     if (downloading) return;
     if (!sb) { toast('Сервис недоступен — обнови страницу'); return; }
-    if (!session || !session.user) { openAuthModal(); toast('Сначала войди по почте — скачивание доступно подписчикам'); return; }
+    if (!session || !session.user) { openAuthModal(); toast('Сначала войдите в аккаунт — скачивание доступно подписчикам'); return; }
     downloading = true;
     try {
       await refreshProfile();
@@ -928,7 +1160,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
   const profSaveBtn = $('#profSave');
   if (profSaveBtn) profSaveBtn.addEventListener('click', async () => {
     const msg = $('#profMsg'); setMsg(msg, '');
-    if (!sb || !session || !session.user) { setMsg(msg, 'Сначала войди по почте', true); return; }
+    if (!sb || !session || !session.user) { setMsg(msg, 'Сначала войдите в аккаунт', true); return; }
     profSaveBtn.disabled = true; profSaveBtn.textContent = 'Сохраняем…';
     try {
       const { error } = await sb.rpc('update_my_profile', {
@@ -958,13 +1190,13 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     currentPlan = b.dataset.plan + ' · ' + b.dataset.price;
     $('#buyPlan').textContent = currentPlan;
     setMsg($('#buyMsg'), '');
-    if (!session || !session.user) { openAuthModal(); toast('Сначала войди по почте, затем отправь заявку'); return; }
+    if (!session || !session.user) { openAuthModal(); toast('Сначала войдите в аккаунт, затем отправьте заявку'); return; }
     buyModalEl.classList.add('open');
   }));
   $('#buyConfirm').addEventListener('click', async () => {
     const msg = $('#buyMsg'); setMsg(msg, '');
     if (!sb) { setMsg(msg, 'Сервис недоступен — обнови страницу', true); return; }
-    if (!session || !session.user) { setMsg(msg, 'Сначала войди по почте', true); openAuthModal(); return; }
+    if (!session || !session.user) { setMsg(msg, 'Сначала войдите в аккаунт', true); openAuthModal(); return; }
     const btn = $('#buyConfirm'); btn.disabled = true;
     try {
       const { error } = await sb.from('subscription_requests').insert({ user_id: session.user.id, email: session.user.email, plan: currentPlan, status: 'new' });
@@ -1021,7 +1253,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
 
   // документация
   const docs={
-    privacy:{title:'Политика конфиденциальности',text:'Сайт FluxVisuals использует сервис Supabase для входа по электронной почте: введённый адрес используется для отправки одноразового кода подтверждения и хранится в базе сервиса вместе со статусом подписки. Пароли не используются. Данные не передаются третьим лицам, кроме технической обработки писем почтовым провайдером и хостингом. Выйти из аккаунта можно в личном кабинете.'},
+    privacy:{title:'Политика конфиденциальности',text:'Сайт FluxVisuals использует сервис Supabase для входа и регистрации по электронной почте и паролю: введённый адрес и пароль хранятся в защищённом виде в сервисе Supabase вместе со статусом подписки. Пароль используется только для входа и сброса доступа. Данные не передаются третьим лицам, кроме технической обработки писем почтовым провайдером и хостингом. Выйти из аккаунта можно в личном кабинете.'},
     terms:{title:'Пользовательское соглашение',text:'FluxVisuals — клиентский мод и лаунчер для Minecraft; продукт не связан с Mojang AB или Microsoft. Скачивание лаунчера доступно пользователям с активной подпиской; подписка привязана к почте аккаунта и выдаётся/продлевается администратором после подтверждения оплаты. Используя мод на серверах, соблюдай их правила.'}
   };
   $$('[data-doc]').forEach(a=>a.addEventListener('click',e=>{
@@ -1031,7 +1263,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
   // старт
   if (sb) {
     sb.auth.onAuthStateChange(() => { setTimeout(() => { syncAuth(); }, 0); });
-    syncAuth();
+    handleAuthRedirect().then(() => { syncAuth(); });
   } else {
     renderAuthButton();
     console.error('Supabase JS SDK не загрузился');
